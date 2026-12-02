@@ -1,34 +1,17 @@
-# canonical-samples
+# Historical LastDB sample records
 
-Retained sample records generated against the May 2026 schema registry.
+This corpus preserves synthetic rows and schema identities from the May 2026
+registry. Apps now declare their own schemas in `lastdb-app.json` at the
+signed source revision. Start with the [LastDB app API](https://github.com/EdgeVector/lastdb/blob/main/docs/app-api.md) and [LastDB schema types and advice](https://github.com/EdgeVector/lastdb/blob/main/schema_service/README.md).
 
-The old `/v1/snapshot` service route is retired. The manifest records the
-historical schema identities; it does not establish that those definitions
-are published by today's Schema Service.
+The hosted Schema Service and its `/v1/snapshot` endpoint are retired.
+Sample identities describe the historical definitions only. Check the
+fields and keys against your app's schema before using a row.
 
-This repo is the **data backbone** that `folddb-dev new --from-prod`
-fetches from when scaffolding a new fold node project. It carries:
-
-- One file per canonical schema at `samples/<descriptive_name>.json`,
-  each a JSON array of plausible rows whose keys + value types match
-  the schema's `field_types` from the live schema_service snapshot.
-- A `manifest.json` that records what was generated, when, by which
-  model, and against which snapshot.
-- `tools/generate.ts` — Bun script that fetches the schema_service
-  snapshot, drives an LLM to author rows per schema, validates each
-  row's shape against `field_types`, and writes both the per-schema
-  file and the manifest.
-- `tools/validate-format.py` — checks JSON syntax, duplicate fields, manifest
-  identities, record counts and complete sample-file membership.
-- `.github/workflows/ci.yml` — requires that format check on PRs, main pushes,
-  merge groups and manual runs, without a service credential or a skipped
-  validation step.
-- `tools/generate.ts` and `tools/validate.ts` — historical tools for the retired
-  snapshot API. They are not the current CI procedure.
-
-The samples are LLM-generated and contain **no real user data**. They
-exist so a developer running `folddb-dev new --from-prod` gets a
-project pre-seeded with plausible rows for the schemas it imports.
+- `manifest.json` records the schema identities, row counts and generation metadata.
+- `samples/<descriptive_name>.json` contains generated rows with no real user data.
+- `tools/validate-format.py` checks the retained files and manifest offline.
+- `tools/generate.ts` and `tools/validate.ts` preserve the original snapshot tooling.
 
 ## Consuming the samples
 
@@ -40,18 +23,6 @@ curl -sSL https://raw.githubusercontent.com/EdgeVector/canonical-samples/main/sa
 git clone https://github.com/EdgeVector/canonical-samples.git
 cat canonical-samples/samples/Recipe.json
 ```
-
-The downstream consumer (`folddb-dev new --from-prod`) reads
-`manifest.json` to learn which schemas are covered and what
-`identity_hash` each sample file was generated against — so it can
-warn if a schema has drifted since the corpus was last regenerated.
-
-## Coverage
-
-v1 ships ~20 well-known canonical schemas. The schema_service registry
-has ~956 schemas total; broadening coverage is on-demand and lives in
-follow-up PRs. Run `bun tools/generate.ts --help` to see the
-`--schemas <list>` and `--all` flags.
 
 ## Validation
 
